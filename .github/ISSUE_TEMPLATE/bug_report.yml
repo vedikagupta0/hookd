@@ -1,0 +1,32 @@
+name: Bug report
+description: Something isn't working
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: dropdown
+    id: step
+    attributes:
+      label: Where?
+      options: [Fetching a YouTube link, Uploading a file, Trimming, Filters / text / stickers, Posting / rendering, Feed, Log in / accounts, Running or installing]
+  - type: dropdown
+    id: how
+    attributes:
+      label: How are you running it?
+      options: [Docker, npm start (Windows), npm start (Mac), npm start (Linux), Hosted server]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Server log or error message
+      description: Paste anything from the terminal. Lines starting with [yt-dlp] or [render] are the most useful.
+      render: shell
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: "node -v, yt-dlp --version, browser"

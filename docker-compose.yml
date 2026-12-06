@@ -1,0 +1,15 @@
+services:
+  hookd:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/data
+      # Uncomment if YouTube asks the server to sign in (see README):
+      # - ./cookies.txt:/app/cookies.txt:ro
+    environment:
+      MAX_CLIP_SEC: 90
+      MAX_SOURCE_SEC: 900
+      # YTDLP_EXTRA: "--cookies /app/cookies.txt"
+      # COOKIE_SECURE: "1"   # set when served over https
+    restart: unless-stopped

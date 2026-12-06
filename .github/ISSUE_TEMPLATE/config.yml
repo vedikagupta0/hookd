@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: YouTube download problems
+    url: https://github.com/yt-dlp/yt-dlp/wiki/FAQ
+    about: Most fetch errors are fixed by updating yt-dlp. Check the README section "When YouTube blocks" first.

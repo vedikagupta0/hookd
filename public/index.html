@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hookd · best parts of songs</title>
+<meta name="theme-color" content="#f9c6dc">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23f48fb8' d='M9 18a3 3 0 1 1-2-2.8V5l12-2v11a3 3 0 1 1-2-2.8V6.3L9 7.8z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Pacifico&family=Bebas+Neue&family=Caveat:wght@700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/editor.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('hookd.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <button class="brand" id="home" aria-label="hookd home">hookd</button>
+    <button class="icon" id="themeBtn" aria-label="Toggle dark theme"></button>
+    <button class="btn candy" id="newBtn">+ Clip</button>
+    <button class="me" id="meBtn">Log in</button>
+  </div>
+  <div class="tabs scrollx" role="tablist" id="tabs">
+    <button class="tab" role="tab" data-t="feed" aria-selected="true">For you</button>
+    <button class="tab" role="tab" data-t="top">Trending</button>
+    <button class="tab" role="tab" data-t="liked">Liked</button>
+    <button class="tab" role="tab" data-t="saved">Saved</button>
+    <button class="tab" role="tab" data-t="mine">My clips</button>
+  </div>
+</header>
+
+<main>
+  <div class="search"><input class="inp" id="q" type="search" placeholder="Search songs, captions, people, #tags" aria-label="Search"></div>
+  <div class="trend scrollx" id="trend"></div>
+  <div class="filterbar" id="filterbar" hidden></div>
+  <div id="feed"></div>
+  <div class="more"><button class="btn" id="moreBtn" hidden>Load more</button></div>
+</main>
+
+<!-- log in / sign up -->
+<div class="sheet" id="authSheet" role="dialog" aria-modal="true" aria-labelledby="authT">
+  <form class="pane" id="authForm">
+    <h2 id="authT">Welcome to hookd</h2>
+    <p id="authSub">Log in to post clips, like and save.</p>
+    <div class="field"><label class="lbl" for="au">Username</label><input class="inp" id="au" autocomplete="username" maxlength="20" required></div>
+    <div class="field"><label class="lbl" for="ap">Password</label><input class="inp" id="ap" type="password" autocomplete="current-password" minlength="6" required></div>
+    <div class="err" id="authErr"></div>
+    <button class="btn pri" style="width:100%;margin-top:6px" id="authGo">Log in</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+      <button type="button" class="switch" id="authSwitch">New here? Create an account</button>
+      <button type="button" class="switch" id="authClose" style="color:var(--mute)">Close</button>
+    </div>
+  </form>
+</div>
+
+<!-- account menu -->
+<div class="sheet" id="meSheet" role="dialog" aria-modal="true" aria-labelledby="meT">
+  <div class="pane">
+    <h2 id="meT">@you</h2>
+    <p>Signed in.</p>
+    <div class="row"><button class="btn" id="myClips">My clips</button><button class="btn" id="logout">Log out</button></div>
+    <button class="switch" id="meClose" style="color:var(--mute);margin-top:8px">Close</button>
+  </div>
+</div>
+
+<!-- editor -->
+<section class="ed" id="ed" hidden aria-label="Clip editor">
+  <div class="ed-top">
+    <button class="icon" id="edBack" aria-label="Back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="steps" id="steps">
+      <span data-s="1"><i>1</i><b>Song</b></span><span data-s="2"><i>2</i><b>Trim</b></span>
+      <span data-s="3"><i>3</i><b>Edit</b></span><span data-s="4"><i>4</i><b>Post</b></span>
+    </div>
+    <button class="btn pri" id="edNext" disabled>Next</button>
+  </div>
+  <div class="ed-body">
+    <!-- 1 -->
+    <div class="ed-in" data-step="1">
+      <h2>Pick a song</h2>
+      <p class="sub">Paste a YouTube link. We fetch the video with its audio so you can cut out the best part.</p>
+      <label class="lbl" for="yt">YouTube link</label>
+      <form class="fetch" id="ytForm"><input class="inp" id="yt" placeholder="https://youtu.be/… or youtube.com/watch?v=…" autocomplete="off"><button class="btn gold">Fetch</button></form>
+      <div class="err" id="ytErr"></div>
+      <div class="or">or</div>
+      <label class="drop" id="drop">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--pink2)" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>
+        <b>Upload your own song or video</b><span>mp3, m4a, wav, mp4, mov · up to <span id="maxMb">300</span> MB</span>
+        <input type="file" id="file" accept="audio/*,video/*" hidden>
+      </label>
+      <div class="prog" id="prog" hidden>
+        <div class="t"><b id="progT">Fetching…</b><span id="progP"></span></div>
+        <div class="pbar" id="pbar"><div></div></div>
+      </div>
+    </div>
+    <!-- 2 -->
+    <div class="ed-in" data-step="2" hidden>
+      <h2 id="songT">Find the best part</h2>
+      <p class="sub">Drag the gold handles around the hook, or drag the box to move it. Tap the waveform to jump.</p>
+      <div class="pv"><video id="tv" playsinline preload="auto"></video></div>
+      <div class="track" id="track">
+        <div class="film" id="film"></div>
+        <div class="wave" id="wave"></div>
+        <div class="dim" id="dimL"></div><div class="dim" id="dimR"></div>
+        <div class="win" id="win"><div class="grip l" id="gl" role="slider" aria-label="Clip start" tabindex="0"></div><div class="grip r" id="gr" role="slider" aria-label="Clip end" tabindex="0"></div></div>
+        <div class="ph" id="ph"></div>
+      </div>
+      <div class="times">
+        <div class="tbox"><small>Start</small><button class="nud" data-n="s:-0.5" aria-label="Start earlier">−</button><output id="tS">0:00.0</output><button class="nud" data-n="s:0.5" aria-label="Start later">+</button></div>
+        <div class="len" id="tL"></div>
+        <div class="tbox"><small>End</small><button class="nud" data-n="e:-0.5" aria-label="End earlier">−</button><output id="tE">0:30.0</output><button class="nud" data-n="e:0.5" aria-label="End later">+</button></div>
+      </div>
+      <div class="row">
+        <button class="btn pri" id="tPlay">▶ Play clip</button>
+        <button class="btn" id="tSetS">Start here</button>
+        <button class="btn" id="tSetE">End here</button>
+      </div>
+    </div>
+    <!-- 3 -->
+    <div class="ed-in wide" data-step="3" hidden>
+      <div class="edit-grid">
+        <div class="stage-wrap">
+          <div class="stage-bar" id="aspects">
+            <button class="chip" data-a="9:16" aria-pressed="true">9:16 Reel</button>
+            <button class="chip" data-a="4:5">4:5 Post</button>
+            <button class="chip" data-a="1:1">1:1 Square</button>
+            <button class="chip" data-a="16:9">16:9 Wide</button>
+          </div>
+          <div class="stage" id="stage">
+            <video id="sv" playsinline muted loop preload="auto"></video>
+            <div class="tint" id="tint"></div>
+            <canvas id="fc"></canvas>
+          </div>
+          <div class="pos" id="posX"><span>Move ↔</span><input type="range" id="cx" min="0" max="1" step="0.01" value="0.5" aria-label="Horizontal framing"></div>
+          <div class="pos" id="posY" hidden><span>Move ↕</span><input type="range" id="cy" min="0" max="1" step="0.01" value="0.5" aria-label="Vertical framing"></div>
+          <div class="sel-bar" id="selBar" hidden>
+            <button class="btn sm" id="selFront">Bring forward</button>
+            <button class="btn sm" id="selDup">Duplicate</button>
+            <button class="btn sm" id="selDel" style="color:#e0457b">Delete</button>
+          </div>
+        </div>
+        <div class="tools">
+          <div class="ttabs" role="tablist" id="ttabs">
+            <button role="tab" data-p="filters" aria-selected="true">Filters</button>
+            <button role="tab" data-p="text">Text</button>
+            <button role="tab" data-p="stickers">Stickers</button>
+          </div>
+          <div data-panel="filters"><div class="fgrid" id="fgrid"></div></div>
+          <div data-panel="text" hidden>
+            <div class="tsec"><label class="lbl" for="txt">Text</label><textarea class="inp" id="txt" rows="2" placeholder="this drop 😭" style="min-height:60px"></textarea></div>
+            <div class="tsec"><span class="lbl">Font</span><div class="scrollx" id="fonts"></div></div>
+            <div class="tsec"><span class="lbl">Colour</span><div class="swatches" id="colors"></div></div>
+            <div class="tsec"><span class="lbl">Style</span><div class="scrollx" id="tstyles">
+              <button class="chip" data-st="plain" aria-pressed="true">Plain</button>
+              <button class="chip" data-st="box">Highlight</button>
+              <button class="chip" data-st="outline">Outline</button>
+              <button class="chip" data-st="shadow">Glow</button></div></div>
+            <button class="btn pri" id="addText" style="width:100%">Add text</button>
+          </div>
+          <div data-panel="stickers" hidden><div class="sgrid" id="sgrid"></div>
+            <p style="font-size:12px;color:var(--mute);margin:10px 0 0">Stickers: Twemoji (CC-BY 4.0)</p></div>
+        </div>
+      </div>
+    </div>
+    <!-- 4 -->
+    <div class="ed-in" data-step="4" hidden>
+      <div class="post-grid">
+        <img class="mini" id="mini" alt="Preview of your clip's first frame">
+        <div>
+          <h2>Share it</h2>
+          <p class="sub" id="postSong"></p>
+          <div class="tsec"><label class="lbl" for="cap">Caption</label><textarea class="inp" id="cap" maxlength="500" placeholder="lives in my head rent free"></textarea></div>
+          <div class="tsec"><label class="lbl" for="tagIn">Hashtags</label>
+            <input class="inp" id="tagIn" placeholder="Type a tag, press Enter or space">
+            <div class="tags" id="tagList"></div>
+            <div class="sugg scrollx" id="sugg"></div></div>
+          <div class="err" id="postErr"></div>
+          <button class="btn pri" id="postBtn" style="width:100%;height:52px;font-size:17px">Post clip</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="/vendor/fabric.min.js"></script>
+<script src="/shared/filters.js"></script>
+<script src="/app.js"></script>
+<script src="/editor.js"></script>
+</body>
+</html>

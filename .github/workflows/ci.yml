@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+
+  render:
+    # Renders a real clip with ffmpeg to make sure the video pipeline still works.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm ci
+      - name: Upload, trim and render a test clip
+        run: |
+          ffmpeg -v error -f lavfi -i testsrc2=s=1280x720:r=30:d=20 -f lavfi -i "sine=f=440:d=20" -c:v libx264 -c:a aac /tmp/test.mp4
+          DATA_DIR=/tmp/hookd-data PORT=3999 node server/index.js &
+          sleep 2
+          J="-s -b /tmp/c -c /tmp/c"
+          curl $J -X POST localhost:3999/api/auth/signup -H 'content-type: application/json' -d '{"username":"ci_bot","password":"secret1"}'
+          SRC=$(curl $J -X POST localhost:3999/api/sources/upload -H 'x-filename: test.mp4' --data-binary @/tmp/test.mp4 | node -pe 'JSON.parse(require("fs").readFileSync(0)).source.id')
+          for i in $(seq 60); do S=$(curl $J localhost:3999/api/sources/$SRC | node -pe 'JSON.parse(require("fs").readFileSync(0)).source.status'); [ "$S" = ready ] && break; sleep 1; done
+          echo "source: $S"; [ "$S" = ready ]
+          # 1x1 transparent PNG as the overlay layer
+          PNG=iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==
+          POST=$(curl $J -X POST localhost:3999/api/posts -H 'content-type: application/json' \
+            -d "{\"sourceId\":\"$SRC\",\"start\":2,\"end\":8,\"aspect\":\"9:16\",\"filter\":\"golden\",\"cx\":0.5,\"cy\":0.5,\"overlay\":\"data:image/png;base64,$PNG\",\"caption\":\"ci #test\"}" \
+            | node -pe 'JSON.parse(require("fs").readFileSync(0)).post.id')
+          for i in $(seq 60); do P=$(curl $J localhost:3999/api/posts/$POST | node -pe 'JSON.parse(require("fs").readFileSync(0)).post.status'); [ "$P" != rendering ] && break; sleep 1; done
+          echo "post: $P"; [ "$P" = ready ]
+          ffprobe -v error -show_entries stream=codec_name,width,height -of csv /tmp/hookd-data/clips/$POST/clip.mp4
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t hookd .
+      - run: docker run --rm --entrypoint sh hookd -c "ffmpeg -version | head -1 && yt-dlp --version && node -v"

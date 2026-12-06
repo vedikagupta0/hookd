@@ -1,0 +1,37 @@
+{
+  "name": "hookd",
+  "version": "1.0.0",
+  "description": "Clip the best part of any song, decorate it and share it to a feed.",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "dev": "node --env-file-if-exists=.env --watch server/index.js",
+    "test": "node --test \"test/*.test.js\"",
+    "check": "node --check server/index.js && node --check server/media.js && node --check public/app.js && node --check public/editor.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@twemoji/svg": "^15.0.0",
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.2.0",
+    "cookie-parser": "^1.4.7",
+    "express": "^4.22.3",
+    "fabric": "^6.9.1"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.9"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vedikagupta0/hookd.git"
+  },
+  "keywords": [
+    "music",
+    "clips",
+    "yt-dlp",
+    "ffmpeg",
+    "fabricjs",
+    "social"
+  ]
+}
