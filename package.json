@@ -16,7 +16,7 @@
     "better-sqlite3": "^13.2.0",
     "cookie-parser": "^1.4.7",
     "express": "^4.22.3",
-    "fabric": "^6.9.1"
+    "fabric": "^7.4.0"
   },
   "private": true,
   "engines": {
