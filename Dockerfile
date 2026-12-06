@@ -1,4 +1,4 @@
-FROM node:22-bookworm-slim
+FROM node:26-bookworm-slim
 
 # ffmpeg cuts and renders clips; yt-dlp (with its EJS solver) fetches YouTube videos using Node as the JS runtime.
 RUN apt-get update \
